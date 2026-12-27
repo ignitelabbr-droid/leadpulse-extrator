@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LEADPULSE — Sistema de Extração Local</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="layout">
+    <!-- Sidebar Modular -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-mark" aria-hidden="true"></div>
+        <div class="brand-text">
+          <span class="brand-name">LEADPULSE</span>
+          <span class="brand-sub">SYS / EXTRATOR 02</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Navegação principal">
+        <span class="nav-section-label">MÓDULOS</span>
+        <button class="nav-item active" data-view="extract">
+          <span class="nav-index">01</span>
+          <span class="nav-label">Extração</span>
+          <span class="nav-arrow" aria-hidden="true">→</span>
+        </button>
+        <button class="nav-item" data-view="leads">
+          <span class="nav-index">02</span>
+          <span class="nav-label">Base de Leads</span>
+          <span id="navLeadsBadge" class="nav-badge">0</span>
+        </button>
+        <button class="nav-item" data-view="history">
+          <span class="nav-index">03</span>
+          <span class="nav-label">Histórico</span>
+          <span id="navJobsBadge" class="nav-badge subtle">0</span>
+        </button>
+      </nav>
+
+      <!-- Indicador ao vivo na sidebar -->
+      <div id="sidebarLiveCard" class="sidebar-live hidden">
+        <div class="live-dot-row">
+          <span class="pulse-dot"></span>
+          <span>PROCESSO ATIVO</span>
+        </div>
+        <div id="sidebarLiveText" class="live-subtext">Inicializando...</div>
+        <div class="mini-progress-track">
+          <div id="sidebarProgressFill" class="mini-progress-fill" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <button id="btnThemeToggle" class="sidebar-util-btn" title="Alternar contraste claro/escuro">
+          <span class="util-code">UI</span>
+          <span id="themeLabel">Modo Escuro</span>
+          <span class="util-arrow" aria-hidden="true">⇄</span>
+        </button>
+        <div class="db-meta">
+          <span class="db-meta-label">STORAGE</span>
+          <span class="db-meta-val">SQLITE LOCAL • DEDUP ON</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Área Principal -->
+    <div class="workspace">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="btnMobileMenu" class="icon-only-btn mobile-only" aria-label="Abrir menu">MENU</button>
+          <div class="topbar-title-block">
+            <div class="eyebrow-row">
+              <span class="eyebrow">EXTRATOR DE MERCADO LOCAL</span>
+              <span class="eyebrow-sep">/</span>
+              <span id="statusBadge" class="status-pill idle">
+                <span class="status-dot"></span>
+                <span id="statusBadgeText">PRONTO</span>
+              </span>
+            </div>
+            <h1 id="pageTitle">Nova Extração</h1>
+            <p id="pageSubtitle">Configure o segmento e a região para capturar dados estruturados do Google Maps.</p>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <button id="btnWaTemplate" class="btn btn-ghost" title="Configurar mensagem automática do WhatsApp">
+            Msg WhatsApp
+          </button>
+          <button id="btnExportCsv" class="btn btn-secondary">
+            CSV
+          </button>
+          <button id="btnExportXlsx" class="btn btn-dark">
+            <span>Exportar Excel</span>
+            <span class="btn-arrow" aria-hidden="true">↓</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Faixa de Métricas — Grid Contínuo 4 Colunas -->
+      <section class="kpi-strip" aria-label="Indicadores da base">
+        <div class="kpi-card reveal-item" style="--stagger: 0">
+          <div class="kpi-top">
+            <span class="kpi-code">01</span>
+            <span class="kpi-label">LEADS ÚNICOS</span>
+          </div>
+          <strong id="statTotal" class="kpi-value">0</strong>
+          <div class="kpi-bar-track"><div class="kpi-bar-fill solid" style="width: 100%"></div></div>
+        </div>
+
+        <div class="kpi-card reveal-item" style="--stagger: 1">
+          <div class="kpi-top">
+            <span class="kpi-code">02</span>
+            <span class="kpi-label">WHATSAPP / CELULAR</span>
+          </div>
+          <div class="kpi-value-row">
+            <strong id="statWhatsapp" class="kpi-value">0</strong>
+            <span id="statWhatsappPct" class="kpi-pct">0%</span>
+          </div>
+          <div class="kpi-bar-track"><div id="barWhatsapp" class="kpi-bar-fill" style="width: 0%"></div></div>
+        </div>
+
+        <div class="kpi-card reveal-item" style="--stagger: 2">
+          <div class="kpi-top">
+            <span class="kpi-code">03</span>
+            <span class="kpi-label">INSTAGRAM</span>
+          </div>
+          <div class="kpi-value-row">
+            <strong id="statInstagram" class="kpi-value">0</strong>
+            <span id="statInstagramPct" class="kpi-pct">0%</span>
+          </div>
+          <div class="kpi-bar-track"><div id="barInstagram" class="kpi-bar-fill" style="width: 0%"></div></div>
+        </div>
+
+        <div class="kpi-card reveal-item" style="--stagger: 3">
+          <div class="kpi-top">
+            <span class="kpi-code">04</span>
+            <span class="kpi-label">AGENDAMENTO</span>
+          </div>
+          <div class="kpi-value-row">
+            <strong id="statBooking" class="kpi-value">0</strong>
+            <span id="statBookingPct" class="kpi-pct">0%</span>
+          </div>
+          <div class="kpi-bar-track"><div id="barBooking" class="kpi-bar-fill accent" style="width: 0%"></div></div>
+        </div>
+      </section>
+
+      <!-- VIEW 1: EXTRAÇÃO — Grid Arquitetural Contínuo (7fr / 5fr) -->
+      <section id="view-extract" class="view-section active">
+        <div class="extract-grid">
+          <!-- Coluna Esquerda: Parâmetros Organizados em Faixas -->
+          <div class="grid-pane pane-form">
+            <div class="pane-head">
+              <div>
+                <span class="panel-kicker">MÓDULO 01 / PARÂMETROS</span>
+                <h2>Configuração da Extração</h2>
+              </div>
+              <span class="head-meta">GOOGLE MAPS + ENRIQUECIMENTO</span>
+            </div>
+
+            <form id="extractForm" class="extract-form">
+              <!-- Faixa 01 -->
+              <div class="form-band">
+                <div class="band-header">
+                  <span class="band-num">01</span>
+                  <label class="field-label">SEGMENTO ALVO</label>
+                </div>
+                <div class="niche-grid" id="nicheCards">
+                  <button type="button" class="niche-card active" data-niche="Barbearia">
+                    <span class="niche-num">01</span>
+                    <span class="niche-name">Barbearia</span>
+                  </button>
+                  <button type="button" class="niche-card" data-niche="Salão de Beleza">
+                    <span class="niche-num">02</span>
+                    <span class="niche-name">Salão de Beleza</span>
+                  </button>
+                  <button type="button" class="niche-card" data-niche="Clínica de Estética">
+                    <span class="niche-num">03</span>
+                    <span class="niche-name">Estética</span>
+                  </button>
+                  <button type="button" class="niche-card" data-niche="Clínica Odontológica">
+                    <span class="niche-num">04</span>
+                    <span class="niche-name">Odontológica</span>
+                  </button>
+                  <button type="button" class="niche-card" data-niche="Clínica Médica">
+                    <span class="niche-num">05</span>
+                    <span class="niche-name">Clínica Médica</span>
+                  </button>
+                  <button type="button" class="niche-card" data-niche="Clínica">
+                    <span class="niche-num">06</span>
+                    <span class="niche-name">Clínica Geral</span>
+                  </button>
+                </div>
+                <input type="hidden" id="nicheSelect" value="Barbearia" />
+              </div>
+
+              <!-- Faixa 02 -->
+              <div class="form-band">
+                <div class="band-header">
+                  <span class="band-num">02</span>
+                  <label class="field-label" for="cityInput">REGIÃO &amp; VOLUME</label>
+                </div>
+
+                <div class="field-block">
+                  <input
+                    id="cityInput"
+                    type="text"
+                    placeholder="Cidade, Estado ou Bairro — ex: Pinheiros, São Paulo - SP"
+                    required
+                  />
+                  <div id="recentCities" class="quick-chips"></div>
+                </div>
+
+                <div class="field-row">
+                  <div class="field-block">
+                    <label class="sub-label" for="maxResultsInput">LIMITE DE LEADS</label>
+                    <div class="qty-row">
+                      <input id="maxResultsInput" type="number" min="1" max="200" value="30" required />
+                      <div class="qty-presets">
+                        <button type="button" class="preset-btn" data-qty="15">15</button>
+                        <button type="button" class="preset-btn active" data-qty="30">30</button>
+                        <button type="button" class="preset-btn" data-qty="50">50</button>
+                        <button type="button" class="preset-btn" data-qty="100">100</button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="field-block">
+                    <label class="sub-label" for="customQueryInput">CONSULTA PERSONALIZADA <span class="opt">(OPCIONAL)</span></label>
+                    <input
+                      id="customQueryInput"
+                      type="text"
+                      placeholder="Ex: barbearia premium centro Curitiba"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Faixa 03 -->
+              <div class="form-band">
+                <div class="band-header">
+                  <span class="band-num">03</span>
+                  <span class="field-label">MOTOR DE PRECISÃO</span>
+                </div>
+
+                <div class="options-box">
+                  <label class="switch-row">
+                    <div>
+                      <strong>Enriquecimento de site &amp; Linktree (2 saltos)</strong>
+                      <span>Analisa site oficial, iframes e agregadores para redes sociais e agendamento.</span>
+                    </div>
+                    <input id="enrichCheckbox" type="checkbox" class="toggle-input" checked />
+                  </label>
+
+                  <label class="switch-row">
+                    <div>
+                      <strong>Busca profunda na web</strong>
+                      <span>Pesquisa Instagram e plataformas de agendamento mesmo sem site no Maps.</span>
+                    </div>
+                    <input id="deepSearchCheckbox" type="checkbox" class="toggle-input" checked />
+                  </label>
+
+                  <label class="switch-row">
+                    <div>
+                      <strong>Execução silenciosa (headless)</strong>
+                      <span>Mantém o navegador em segundo plano sem abrir janela na tela.</span>
+                    </div>
+                    <input id="headlessCheckbox" type="checkbox" class="toggle-input" checked />
+                  </label>
+                </div>
+              </div>
+
+              <!-- Faixa 04: Ação -->
+              <div class="form-cta-row">
+                <button id="btnStart" type="submit" class="btn btn-primary btn-xl">
+                  <span>Iniciar Extração</span>
+                  <span class="btn-arrow" aria-hidden="true">→</span>
+                </button>
+                <button id="btnStop" type="button" class="btn btn-danger btn-xl" disabled>
+                  Interromper
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Coluna Direita: Monitor em Tempo Real -->
+          <div class="grid-pane pane-monitor">
+            <div class="pane-head">
+              <div>
+                <span class="panel-kicker">TELEMETRIA AO VIVO</span>
+                <h2>Monitor de Execução</h2>
+              </div>
+              <span id="elapsedTimer" class="timer-pill">00:00</span>
+            </div>
+
+            <div class="monitor-band">
+              <div class="subhead-row">
+                <h3>A / PROGRESSO</h3>
+                <span id="progressStepTag" class="mono-meta">STANDBY</span>
+              </div>
+              <div class="progress-meta">
+                <span id="progressPercent" class="progress-pct">0%</span>
+                <div class="progress-counters">
+                  <div class="counter-cell">
+                    <span class="counter-label">NOVOS</span>
+                    <strong id="runAddedCount">0</strong>
+                  </div>
+                  <div class="counter-cell">
+                    <span class="counter-label">DUPLICADOS</span>
+                    <strong id="runDupCount">0</strong>
+                  </div>
+                </div>
+              </div>
+              <div class="progress-track" id="progressTrack">
+                <div id="progressBarFill" class="progress-fill" style="width: 0%"></div>
+              </div>
+              <p id="progressText" class="progress-caption">Pronto para iniciar uma nova extração.</p>
+            </div>
+
+            <div class="monitor-band">
+              <div class="subhead-row">
+                <h3>B / CAPTURADOS RECENTEMENTE</h3>
+                <button type="button" id="btnGoToLeads" class="link-btn">Abrir base →</button>
+              </div>
+              <div id="liveLeadsFeed" class="live-leads-feed">
+                <div class="empty-feed">
+                  Os estabelecimentos extraídos aparecerão listados aqui em tempo real.
+                </div>
+              </div>
+            </div>
+
+            <div class="monitor-band console-band">
+              <div class="subhead-row">
+                <h3>C / LOG DO SISTEMA</h3>
+                <button type="button" id="btnClearLog" class="link-btn muted-link">Limpar</button>
+              </div>
+              <div id="logBox" class="log-box">
+                <div class="log-empty">Aguardando comando de extração...</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: BASE DE LEADS -->
+      <section id="view-leads" class="view-section">
+        <div class="grid-pane pane-full">
+          <div class="pane-head wrap">
+            <div>
+              <span class="panel-kicker">MÓDULO 02 / REPOSITÓRIO DEDUPLICADO</span>
+              <h2>Base de Leads <span class="count-inline">(<span id="filteredCount">0</span>)</span></h2>
+            </div>
+            <div class="head-actions">
+              <button id="btnClearFilters" class="btn btn-ghost hidden">Limpar filtros</button>
+              <button id="btnClearAll" class="btn btn-ghost-danger">Limpar Base</button>
+            </div>
+          </div>
+
+          <div class="toolbar-grid">
+            <div class="toolbar-primary">
+              <input
+                id="searchFilter"
+                type="text"
+                class="search-input"
+                placeholder="Buscar por nome, telefone, endereço, cidade ou Instagram..."
+              />
+              <select id="nicheFilter" class="select-control">
+                <option value="all">Todos os nichos</option>
+                <option value="Barbearia">Barbearia</option>
+                <option value="Salão de Beleza">Salão de Beleza</option>
+                <option value="Clínica de Estética">Clínica de Estética</option>
+                <option value="Clínica Odontológica">Clínica Odontológica</option>
+                <option value="Clínica Médica">Clínica Médica</option>
+                <option value="Clínica">Clínica</option>
+              </select>
+              <select id="cityFilter" class="select-control">
+                <option value="all">Todas as cidades</option>
+              </select>
+            </div>
+
+            <div class="toolbar-secondary">
+              <span class="toolbar-label">FILTROS RÁPIDOS</span>
+              <div class="chip-filters">
+                <label class="filter-chip">
+                  <input id="onlyWhatsappFilter" type="checkbox" />
+                  <span>Somente WhatsApp</span>
+                </label>
+                <label class="filter-chip">
+                  <input id="onlyInstagramFilter" type="checkbox" />
+                  <span>Com Instagram</span>
+                </label>
+                <label class="filter-chip">
+                  <input id="onlyBookingFilter" type="checkbox" />
+                  <span>Com Agendamento</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div id="bulkBar" class="bulk-bar hidden">
+            <span><strong id="selectedCount">0</strong> registro(s) selecionado(s)</span>
+            <div class="bulk-actions">
+              <button id="btnBulkDelete" class="btn btn-danger btn-sm">Excluir selecionados</button>
+              <button id="btnBulkCancel" class="btn btn-ghost btn-sm">Cancelar</button>
+            </div>
+          </div>
+
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th class="col-check"><input type="checkbox" id="selectAllCheckbox" aria-label="Selecionar todos" /></th>
+                  <th>Estabelecimento</th>
+                  <th>Telefone / WhatsApp</th>
+                  <th>Redes Sociais</th>
+                  <th>Agendamento</th>
+                  <th>Endereço</th>
+                  <th class="col-actions">Ações</th>
+                </tr>
+              </thead>
+              <tbody id="leadsTableBody">
+                <tr>
+                  <td colspan="7" class="empty-state-cell">
+                    Nenhum registro encontrado. Inicie uma extração no módulo 01.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div id="paginationBar" class="pagination-bar hidden">
+            <span id="paginationInfo" class="pagination-info">Mostrando 1–25 de 100</span>
+            <div class="pagination-btns">
+              <button id="btnPrevPage" class="btn btn-secondary btn-sm">← Anterior</button>
+              <button id="btnNextPage" class="btn btn-secondary btn-sm">Próxima →</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: HISTÓRICO -->
+      <section id="view-history" class="view-section">
+        <div class="grid-pane pane-full">
+          <div class="pane-head">
+            <div>
+              <span class="panel-kicker">MÓDULO 03 / REGISTRO DE EXECUÇÕES</span>
+              <h2>Histórico de Extrações</h2>
+            </div>
+          </div>
+
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Data / Hora</th>
+                  <th>Consulta</th>
+                  <th>Status</th>
+                  <th>Encontrados</th>
+                  <th>Novos</th>
+                  <th>Duplicados</th>
+                  <th class="col-actions">Ação</th>
+                </tr>
+              </thead>
+              <tbody id="jobsTableBody">
+                <tr>
+                  <td colspan="7" class="empty-state-cell">Nenhuma extração registrada.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Drawer Lateral de Detalhes -->
+  <div id="drawerBackdrop" class="backdrop hidden"></div>
+  <aside id="leadDrawer" class="drawer hidden" aria-label="Detalhes do Lead">
+    <div class="drawer-header">
+      <div>
+        <span id="drawerNiche" class="panel-kicker">BARBEARIA</span>
+        <h2 id="drawerName">Nome do Estabelecimento</h2>
+      </div>
+      <button id="btnCloseDrawer" class="icon-only-btn" aria-label="Fechar">✕</button>
+    </div>
+    <div id="drawerBody" class="drawer-body"></div>
+  </aside>
+
+  <!-- Modal Mensagem WhatsApp -->
+  <div id="waModalBackdrop" class="backdrop hidden"></div>
+  <div id="waModal" class="modal hidden" role="dialog" aria-labelledby="waModalTitle">
+    <div class="modal-header">
+      <div>
+        <span class="panel-kicker">CONFIGURAÇÃO DE ABORDAGEM</span>
+        <h3 id="waModalTitle">Mensagem automática para WhatsApp</h3>
+      </div>
+      <button id="btnCloseWaModal" class="icon-only-btn" aria-label="Fechar">✕</button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-hint">
+        Ao clicar em <strong>WhatsApp</strong>, a conversa abrirá com este texto preenchido.
+        Variáveis disponíveis: <code>{nome}</code>, <code>{nicho}</code>, <code>{cidade}</code>.
+      </p>
+      <textarea id="waTemplateInput" rows="4" placeholder="Olá! Tudo bem? Vi a {nome} no Google e gostaria de conversar..."></textarea>
+    </div>
+    <div class="modal-footer">
+      <button id="btnResetWaTemplate" class="btn btn-ghost">Limpar</button>
+      <button id="btnSaveWaTemplate" class="btn btn-primary">Salvar mensagem</button>
+    </div>
+  </div>
+
+  <!-- Toasts -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script src="/config.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
