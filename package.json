@@ -1,0 +1,14 @@
+{
+  "name": "bot-extrator-leads",
+  "version": "1.0.0",
+  "description": "Bot extrator de barbearias, salões de beleza e clínicas via Google Maps com painel web local, SQLite e exportação Excel/CSV.",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js"
+  },
+  "dependencies": {
+    "exceljs": "^4.4.0",
+    "express": "^5.1.0",
+    "playwright-core": "^1.52.0"
+  }
+}
